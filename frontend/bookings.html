@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>My Bookings - Executive Voyager</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode:"class",
+    theme:{extend:{
+      "colors":{"on-primary-container":"#87baf3","on-background":"#071e27","on-error":"#ffffff",
+        "surface-container-low":"#e6f6ff","secondary-fixed":"#8cf3f3","surface-container-high":"#d5ecf8",
+        "background":"#f3faff","inverse-surface":"#1e333c","primary-container":"#004a7c",
+        "surface-variant":"#cfe6f2","error":"#ba1a1a","surface":"#f3faff","primary":"#003358",
+        "on-surface-variant":"#42474f","outline-variant":"#c1c7d0","on-secondary":"#ffffff",
+        "outline":"#727780","surface-container-lowest":"#ffffff","secondary":"#006a6a",
+        "tertiary":"#552200","error-container":"#ffdad6","primary-fixed":"#d0e4ff",
+        "on-secondary-container":"#007070","surface-container-highest":"#cfe6f2","on-primary":"#ffffff",
+        "tertiary-container":"#783300","on-surface":"#071e27","surface-dim":"#c7dde9",
+        "secondary-container":"#8cf3f3","surface-container":"#dbf1fe","tertiary-fixed-dim":"#ffb68f"
+      },
+      "borderRadius":{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},
+      "fontFamily":{"headline":["Manrope","sans-serif"],"body":["Inter","sans-serif"],"label":["Inter","sans-serif"]}
+    }}
+  }
+</script>
+<style>
+  body{font-family:'Inter',sans-serif;} h1,h2,h3,h4,.font-headline{font-family:'Manrope',sans-serif;}
+  .material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;}
+  .glass-panel{background:rgba(255,255,255,.8);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);}
+  .booking-card:hover{background:rgba(230,246,255,.5);}
+  .booking-card{transition:background .2s;}
+  .toast{position:fixed;bottom:2rem;right:2rem;padding:.8rem 1.2rem;border-radius:.5rem;font-size:.875rem;z-index:9999;transition:all .3s;}
+  .toast.error{background:#ffdad6;color:#ba1a1a;} .toast.success{background:#8cf3f3;color:#006a6a;}
+  .toast.hidden{transform:translateY(2rem);opacity:0;pointer-events:none;}
+  .spinner{display:inline-block;width:2rem;height:2rem;border:2px solid rgba(0,51,88,.2);border-top-color:#003358;border-radius:50%;animation:spin .7s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body class="min-h-screen flex flex-col bg-surface">
+<div id="toast" class="toast hidden"></div>
+
+<!-- Nav -->
+<nav class="bg-white/80 backdrop-blur-xl sticky top-0 z-50 border-b border-outline-variant/20">
+  <div class="flex justify-between items-center w-full px-8 py-4 max-w-screen-2xl mx-auto">
+    <a href="search.html" class="text-xl font-bold text-primary font-headline tracking-tight">Executive Voyager</a>
+    <div class="hidden md:flex space-x-8 items-center">
+      <a class="font-headline font-semibold tracking-tight text-on-surface hover:text-secondary transition-colors" href="search.html">Search Trips</a>
+      <a class="font-headline font-semibold tracking-tight text-on-surface hover:text-secondary transition-colors" href="all_trips.html">All Trips</a>
+      <a class="font-headline font-semibold tracking-tight text-secondary border-b-2 border-secondary pb-1" href="bookings.html">My Bookings</a>
+    </div>
+    <div class="flex items-center space-x-4">
+      <span id="nav-username" class="font-headline font-semibold text-on-surface hidden md:block"></span>
+      <button onclick="logout()" class="font-headline font-semibold text-primary hover:text-secondary transition-colors">Sign Out</button>
+      <div id="nav-avatar" class="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-on-primary font-bold text-sm"></div>
+    </div>
+  </div>
+</nav>
+
+<!-- Main -->
+<main class="flex-grow flex w-full max-w-screen-2xl mx-auto">
+  <!-- Sidebar -->
+  <aside class="hidden md:flex flex-col h-screen w-64 bg-surface-container-low sticky top-[73px] flex-shrink-0 p-6">
+    <div class="flex items-center gap-3 mb-8">
+      <div id="sidebar-avatar" class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-on-primary font-bold text-sm"></div>
+      <div>
+        <h3 id="sidebar-name" class="font-headline font-black text-primary text-sm"></h3>
+        <p class="font-body text-xs text-on-surface-variant">Fleet Control Center</p>
+      </div>
+    </div>
+    <button onclick="window.location.href='search.html'" class="w-full bg-primary text-on-primary font-headline font-semibold py-2.5 px-4 rounded text-sm hover:opacity-90 transition-opacity mb-6">Book a Trip</button>
+    <div class="flex-grow flex flex-col space-y-2 text-sm">
+      <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-white/50 transition-colors" href="search.html">
+        <span class="material-symbols-outlined text-[20px]">search</span> Find Trips
+      </a>
+      <a class="flex items-center gap-3 px-4 py-3 rounded-lg bg-white text-secondary font-bold shadow-sm" href="bookings.html">
+        <span class="material-symbols-outlined text-[20px]">departure_board</span> My Bookings
+      </a>
+    </div>
+  </aside>
+
+  <!-- Canvas -->
+  <div class="flex-grow p-8 lg:p-12 xl:p-16 w-full max-w-[1200px] overflow-x-hidden">
+    <header class="mb-12">
+      <h1 class="text-[3rem] font-headline font-extrabold text-primary leading-tight tracking-tight mb-2">My Bookings</h1>
+      <p class="text-on-surface-variant font-body text-lg">Manage your upcoming itineraries and waitlist status.</p>
+    </header>
+
+    <!-- Loading -->
+    <div id="state-loading" class="flex justify-center py-16"><div class="spinner"></div></div>
+
+    <!-- Bookings -->
+    <section id="bookings-section" class="mb-16 hidden">
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-[1.75rem] font-headline font-bold text-primary">Active Itineraries</h2>
+        <span id="booking-count" class="bg-surface-container-low px-4 py-1.5 rounded-full font-body text-sm text-primary"></span>
+      </div>
+      <div id="bookings-list" class="flex flex-col gap-4"></div>
+    </section>
+
+    <!-- Empty state -->
+    <div id="state-empty" class="hidden text-center py-16">
+      <span class="material-symbols-outlined text-6xl text-outline-variant">event_busy</span>
+      <p class="font-headline font-bold text-xl text-on-surface mt-4">No bookings yet</p>
+      <p class="font-body text-on-surface-variant mt-2">Search for a trip to get started.</p>
+      <button onclick="window.location.href='search.html'" class="mt-6 bg-gradient-to-r from-primary to-primary-container text-on-primary font-headline font-bold px-6 py-3 rounded-lg hover:opacity-90 transition-opacity inline-flex items-center gap-2">
+        Search Trips <span class="material-symbols-outlined">arrow_forward</span>
+      </button>
+    </div>
+  </div>
+</main>
+
+<footer class="bg-surface py-10 px-8 border-t border-outline-variant/10">
+  <div class="flex flex-col md:flex-row justify-between items-center w-full gap-4 max-w-screen-2xl mx-auto">
+    <span class="font-body text-xs uppercase tracking-[0.1em] text-primary-container">© 2026 The Executive Voyager.</span>
+    <div class="flex gap-6">
+      <a class="font-body text-xs uppercase tracking-[0.1em] text-outline hover:text-primary" href="#" onclick="event.preventDefault(); alert('Page coming soon!')">Privacy</a>
+      <a class="font-body text-xs uppercase tracking-[0.1em] text-outline hover:text-primary" href="#" onclick="event.preventDefault(); alert('Page coming soon!')">Terms</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const API = 'http://localhost:5000/api';
+  const token = localStorage.getItem('ev_token');
+  const user = JSON.parse(localStorage.getItem('ev_user') || 'null');
+  if (!token || !user) window.location.href = 'index.html';
+
+  // Nav & sidebar
+  document.getElementById('nav-username').textContent = user?.name || user?.username || '';
+  document.getElementById('nav-avatar').textContent = (user?.name || 'U')[0].toUpperCase();
+  document.getElementById('sidebar-avatar').textContent = (user?.name || 'U')[0].toUpperCase();
+  document.getElementById('sidebar-name').textContent = user?.name || user?.username || '';
+  // Fix #15: inject Admin nav link for admin users
+  if (user?.role === 'admin') {
+    const navLinks = document.querySelector('nav a[href="bookings.html"]')?.parentElement;
+    if (navLinks) navLinks.insertAdjacentHTML('beforeend', '<a class="font-headline font-semibold tracking-tight text-on-surface hover:text-secondary transition-colors" href="admin.html">Admin</a>');
+  }
+
+  function logout() {
+    localStorage.removeItem('ev_token'); localStorage.removeItem('ev_user');
+    window.location.href = 'index.html';
+  }
+
+  function showToast(msg, type = 'error') {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.className = `toast ${type}`;
+    setTimeout(() => t.classList.add('hidden'), 3500);
+  }
+
+  function getIcon(type) {
+    const m = { flight:'flight', train:'train', bus:'directions_bus', cab:'directions_car' };
+    return m[(type||'').toLowerCase()] || 'commute';
+  }
+
+  async function loadBookings() {
+    try {
+      const res = await fetch(`${API}/bookings/my`, { headers: { Authorization: `Bearer ${token}` } });
+      const data = await res.json();
+      document.getElementById('state-loading').classList.add('hidden');
+
+      if (!data.success || !data.bookings || data.bookings.length === 0) {
+        document.getElementById('state-empty').classList.remove('hidden');
+        return;
+      }
+
+      document.getElementById('bookings-section').classList.remove('hidden');
+      document.getElementById('booking-count').textContent = `${data.bookings.length} booking(s)`;
+      renderBookings(data.bookings);
+    } catch (err) {
+      document.getElementById('state-loading').classList.add('hidden');
+      showToast('Failed to load bookings. Backend may be offline.');
+      document.getElementById('state-empty').classList.remove('hidden');
+    }
+  }
+
+  function renderBookings(bookings) {
+    const list = document.getElementById('bookings-list');
+    list.innerHTML = bookings.map(b => {
+      const isCancelled = (b.status || '').toLowerCase() === 'cancelled';
+      const icon = getIcon(b.vehicle_type);
+      const statusClass = isCancelled ? 'bg-error-container text-error' : 'bg-secondary-container text-secondary';
+      const statusLabel = (b.status || 'Confirmed').charAt(0).toUpperCase() + (b.status||'').slice(1);
+      const price = b.total_price ? `₹${parseFloat(b.total_price).toFixed(0)}` : 'N/A';
+      const route = b.source && b.destination ? `${b.source} → ${b.destination}` : `Booking #${b.booking_id}`;
+      const date = b.departure_time ? new Date(b.departure_time).toLocaleString() : '';
+
+      return `
+        <div class="booking-card bg-surface-container-lowest rounded-xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-6 ${isCancelled ? 'opacity-70' : ''}">
+          <div class="flex items-start gap-5">
+            <div class="w-12 h-12 rounded-full bg-surface-variant flex items-center justify-center flex-shrink-0">
+              <span class="material-symbols-outlined text-on-surface-variant">${icon}</span>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-3 mb-1">
+                <span class="font-headline font-bold text-primary text-xl ${isCancelled ? 'line-through text-outline' : ''}">${route}</span>
+                <span class="${statusClass} text-xs font-label font-semibold px-2.5 py-0.5 rounded-full uppercase tracking-wider">${statusLabel}</span>
+              </div>
+              <div class="font-body text-sm text-on-surface-variant space-y-1">
+                <p><span class="font-medium text-on-surface">${b.vehicle_name || 'Vehicle'}</span>${b.seat_number ? ` • Seat ${b.seat_number}` : ''}</p>
+                ${date ? `<p>${date}</p>` : ''}
+                ${b.payment_method ? `<p class="text-xs">Payment: ${b.payment_method} — <span class="${b.payment_status === 'refunded' ? 'text-error' : 'text-secondary'}">${b.payment_status || 'Paid'}</span></p>` : ''}
+              </div>
+            </div>
+          </div>
+          <div class="flex flex-col md:items-end gap-3">
+            <p class="font-headline font-extrabold text-primary text-2xl">${price}</p>
+            ${!isCancelled ? `<button onclick="cancelBooking('${b.booking_id}', this)" class="text-error font-label text-sm font-semibold hover:text-error/80 transition-colors flex items-center gap-1">
+              <span class="material-symbols-outlined text-[16px]">cancel</span> Cancel Booking
+            </button>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  async function cancelBooking(bookingId, btn) {
+    if (!confirm('Are you sure you want to cancel this booking?')) return;
+    btn.textContent = 'Cancelling...';
+    btn.disabled = true;
+    try {
+      const res = await fetch(`${API}/bookings/cancel`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ booking_id: bookingId })
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast('Booking cancelled and refund processed.', 'success');
+        setTimeout(() => loadBookings(), 1000);
+      } else {
+        showToast(data.message || 'Cancellation failed.');
+        btn.innerHTML = '<span class="material-symbols-outlined text-[16px]">cancel</span> Cancel Booking';
+        btn.disabled = false;
+      }
+    } catch {
+      showToast('Network error.');
+      btn.innerHTML = '<span class="material-symbols-outlined text-[16px]">cancel</span> Cancel Booking';
+      btn.disabled = false; // Fix #11: explicitly re-enable on network failure
+    }
+  }
+
+  loadBookings();
+</script>
+</body>
+</html>

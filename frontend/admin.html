@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Admin Dashboard - Executive Voyager</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode:"class",
+    theme:{extend:{
+      "colors":{"on-primary-container":"#87baf3","on-background":"#071e27","on-error":"#ffffff",
+        "surface-container-low":"#e6f6ff","secondary-fixed":"#8cf3f3","surface-container-high":"#d5ecf8",
+        "background":"#f3faff","inverse-surface":"#1e333c","primary-container":"#004a7c",
+        "surface-variant":"#cfe6f2","error":"#ba1a1a","surface":"#f3faff","primary":"#003358",
+        "on-surface-variant":"#42474f","outline-variant":"#c1c7d0","on-secondary":"#ffffff",
+        "outline":"#727780","surface-container-lowest":"#ffffff","secondary":"#006a6a",
+        "tertiary":"#552200","error-container":"#ffdad6","primary-fixed":"#d0e4ff",
+        "on-secondary-container":"#007070","surface-container-highest":"#cfe6f2","on-primary":"#ffffff",
+        "tertiary-container":"#783300","on-surface":"#071e27","surface-dim":"#c7dde9",
+        "secondary-container":"#8cf3f3","surface-container":"#dbf1fe"
+      },
+      "borderRadius":{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},
+      "fontFamily":{"headline":["Manrope"],"body":["Inter"],"label":["Inter"]}
+    }}
+  }
+</script>
+<style>
+  body{font-family:'Inter',sans-serif;} h1,h2,h3,h4,h5,.font-headline{font-family:'Manrope',sans-serif;}
+  .material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;}
+  .icon-fill{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;}
+  .glass-panel{background:rgba(255,255,255,.8);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);}
+  ::-webkit-scrollbar{width:6px;height:6px;} ::-webkit-scrollbar-thumb{background:#cfe6f2;border-radius:4px;}
+  .nav-item:hover{transform:translateX(4px);}
+  .nav-item{transition:all .2s;}
+  .toast{position:fixed;bottom:2rem;right:2rem;padding:.8rem 1.2rem;border-radius:.5rem;font-size:.875rem;z-index:9999;transition:all .3s;}
+  .toast.error{background:#ffdad6;color:#ba1a1a;} .toast.success{background:#8cf3f3;color:#006a6a;}
+  .toast.hidden{transform:translateY(2rem);opacity:0;pointer-events:none;}
+  .spinner{display:inline-block;width:1.5rem;height:1.5rem;border:2px solid rgba(0,51,88,.2);border-top-color:#003358;border-radius:50%;animation:spin .7s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .tab-content{display:none;} .tab-content.active{display:block;}
+  .tab-btn.active{background:white;color:#006a6a;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.1);}
+</style>
+</head>
+<body class="bg-surface text-on-surface flex h-screen overflow-hidden">
+<div id="toast" class="toast hidden"></div>
+
+<!-- Sidebar -->
+<aside class="flex flex-col h-full p-4 space-y-6 bg-surface-container-low w-64 shrink-0 z-20 border-r border-outline-variant/10">
+  <div class="px-4 py-2">
+    <h1 class="font-headline font-black text-primary text-xl tracking-tight">Voyager Admin</h1>
+    <p class="text-xs text-on-surface-variant mt-1">Fleet Control Center</p>
+  </div>
+  <nav class="flex-1 mt-4">
+    <div class="px-4 py-2 font-headline font-bold text-xs tracking-widest uppercase text-on-surface-variant flex items-center gap-2 mb-2">
+      <span class="material-symbols-outlined icon-fill text-[18px]">dashboard</span> Dashboard
+    </div>
+    <div class="space-y-1 border-l-[1.5px] border-outline-variant/30 ml-6 pl-2">
+      <button onclick="showTab('dashboard', this)" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 bg-white text-secondary font-bold rounded-lg shadow-sm text-sm">
+        <span class="material-symbols-outlined text-[18px]">overview</span><span>Overview</span>
+      </button>
+      <button onclick="showTab('trips', this)" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 text-on-surface-variant hover:bg-white/50 rounded-lg text-sm">
+        <span class="material-symbols-outlined text-[18px]">departure_board</span><span>Live Trips</span>
+      </button>
+      <button onclick="showTab('revenue', this)" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 text-on-surface-variant hover:bg-white/50 rounded-lg text-sm">
+        <span class="material-symbols-outlined text-[18px]">payments</span><span>Revenue</span>
+      </button>
+      <button onclick="showTab('users', this)" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 text-on-surface-variant hover:bg-white/50 rounded-lg text-sm">
+        <span class="material-symbols-outlined text-[18px]">group</span><span>User Management</span>
+      </button>
+      <button onclick="showTab('addtrip', this)" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 text-on-surface-variant hover:bg-white/50 rounded-lg text-sm">
+        <span class="material-symbols-outlined text-[18px]">add_circle</span><span>Add Trip</span>
+      </button>
+    </div>
+  </nav>
+  <div class="px-4 mb-4">
+    <button onclick="window.location.href='search.html'" class="w-full bg-primary text-on-primary py-3 px-4 rounded font-medium shadow-sm hover:opacity-90 transition-opacity flex items-center justify-center space-x-2">
+      <span class="material-symbols-outlined text-sm">open_in_new</span><span>User View</span>
+    </button>
+  </div>
+  <div class="space-y-1 pt-4 border-t border-outline-variant/10">
+    <button onclick="logout()" class="nav-item w-full flex items-center space-x-3 px-4 py-2 text-error hover:bg-error-container/30 rounded-lg">
+      <span class="material-symbols-outlined text-sm">logout</span><span>Sign Out</span>
+    </button>
+  </div>
+  <div class="mt-2 flex items-center space-x-3 px-4 py-2">
+    <div id="sidebar-avatar" class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary font-bold text-xs"></div>
+    <div class="text-xs">
+      <p id="sidebar-name" class="font-medium text-primary"></p>
+      <p class="text-on-surface-variant">Administrator</p>
+    </div>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<main class="flex-1 flex flex-col h-screen overflow-hidden bg-surface">
+  <!-- Top Bar -->
+  <header class="h-20 px-10 flex items-center justify-between shrink-0 glass-panel border-b border-outline-variant/10">
+    <div>
+      <h2 id="page-title" class="font-headline text-3xl font-bold text-primary tracking-tight">Overview</h2>
+      <p class="text-on-surface-variant text-sm mt-1" id="page-date"></p>
+    </div>
+    <div class="flex items-center space-x-4">
+      <div class="bg-surface-container-lowest h-10 flex items-center px-4 rounded w-56">
+        <span class="material-symbols-outlined text-on-surface-variant mr-3 text-sm">search</span>
+        <input id="search-input" oninput="filterTable()" class="bg-transparent border-none focus:ring-0 text-sm w-full text-on-surface placeholder:text-outline-variant p-0 font-body" placeholder="Filter records..." type="text"/>
+      </div>
+      <button onclick="loadAll()" class="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center text-primary hover:bg-surface-variant transition-colors" title="Refresh">
+        <span class="material-symbols-outlined">refresh</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Scrollable Content -->
+  <div class="flex-1 overflow-y-auto px-10 pb-12 pt-6">
+    <!-- Loading -->
+    <div id="state-loading" class="flex justify-center py-16"><div class="spinner"></div></div>
+
+    <!-- Dashboard -->
+    <div id="tab-dashboard" class="tab-content active">
+      <!-- Metrics -->
+      <div id="metrics-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10"></div>
+      
+      <!-- Top Routes & Recent Users -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div>
+          <h3 class="font-headline text-xl font-bold text-primary mb-4">Top Routes</h3>
+          <div id="top-routes" class="bg-surface-container-lowest rounded-xl p-6"><div class="spinner mx-auto"></div></div>
+        </div>
+        <div>
+          <h3 class="font-headline text-xl font-bold text-primary mb-4">Recent Users</h3>
+          <div id="recent-users" class="bg-surface-container-lowest rounded-xl p-6"><div class="spinner mx-auto"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Trips Tab -->
+    <div id="tab-trips" class="tab-content">
+      <h3 class="font-headline text-2xl font-bold text-primary mb-6">Live Trips</h3>
+      <div class="bg-surface-container-lowest rounded-xl overflow-hidden">
+        <table class="w-full text-left text-sm font-body" id="trips-table">
+          <thead><tr class="text-on-surface-variant uppercase text-xs tracking-wider border-b border-surface-container">
+            <th class="py-4 px-6 font-medium">Route</th>
+            <th class="py-4 px-6 font-medium">Date</th>
+            <th class="py-4 px-6 font-medium">Occupancy</th>
+            <th class="py-4 px-6 font-medium">Revenue</th>
+            <th class="py-4 px-6 font-medium">Status</th>
+            <th class="py-4 px-6 font-medium text-right">Actions</th>
+          </tr></thead>
+          <tbody id="trips-tbody"><tr><td colspan="6" class="py-6 text-center text-on-surface-variant">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Revenue Tab -->
+    <div id="tab-revenue" class="tab-content">
+      <h3 class="font-headline text-2xl font-bold text-primary mb-6">Revenue Per Trip</h3>
+      <div class="bg-surface-container-lowest rounded-xl overflow-hidden">
+        <table class="w-full text-left text-sm font-body" id="revenue-table">
+          <thead><tr class="text-on-surface-variant uppercase text-xs tracking-wider border-b border-surface-container">
+            <th class="py-4 px-6 font-medium">Trip / Route</th>
+            <th class="py-4 px-6 font-medium">Vehicle</th>
+            <th class="py-4 px-6 font-medium">Bookings</th>
+            <th class="py-4 px-6 font-medium">Revenue</th>
+          </tr></thead>
+          <tbody id="revenue-tbody"><tr><td colspan="4" class="py-6 text-center text-on-surface-variant">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Users Tab -->
+    <div id="tab-users" class="tab-content">
+      <h3 class="font-headline text-2xl font-bold text-primary mb-6">User Management</h3>
+      <div class="bg-surface-container-lowest rounded-xl overflow-hidden">
+        <table class="w-full text-left text-sm font-body" id="users-table">
+          <thead><tr class="text-on-surface-variant uppercase text-xs tracking-wider border-b border-surface-container">
+            <th class="py-4 px-6 font-medium">User</th>
+            <th class="py-4 px-6 font-medium">Username</th>
+            <th class="py-4 px-6 font-medium">Email</th>
+            <th class="py-4 px-6 font-medium">Phone</th>
+            <th class="py-4 px-6 font-medium">Role</th>
+            <th class="py-4 px-6 font-medium">Joined</th>
+          </tr></thead>
+          <tbody id="users-tbody"><tr><td colspan="6" class="py-6 text-center text-on-surface-variant">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Add Trip Tab -->
+    <div id="tab-addtrip" class="tab-content">
+      <h3 class="font-headline text-2xl font-bold text-primary mb-6">Create New Trip</h3>
+      <div class="bg-surface-container-lowest rounded-xl p-8 max-w-4xl border border-outline-variant/20 shadow-sm">
+        <form id="add-trip-form" class="space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            
+            <div>
+              <label class="block font-label text-xs uppercase tracking-widest text-on-surface-variant font-semibold mb-2">Source</label>
+              <input type="text" id="trip-source" class="w-full bg-surface-container-low border border-outline-variant/30 px-4 py-3 rounded-lg font-body focus:outline-none focus:border-primary" placeholder="Origin City" required/>
+            </div>
+            <div>
+              <label class="block font-label text-xs uppercase tracking-widest text-on-surface-variant font-semibold mb-2">Destination</label>
+              <input type="text" id="trip-dest" class="w-full bg-surface-container-low border border-outline-variant/30 px-4 py-3 rounded-lg font-body focus:outline-none focus:border-primary" placeholder="Destination" required/>
+            </div>
+            
+            <div>
+              <label class="block font-label text-xs uppercase tracking-widest text-on-surface-variant font-semibold mb-2">Vehicle</label>
+              <select id="trip-vehicle-type" class="w-full bg-surface-container-low border border-outline-variant/30 px-4 py-3 rounded-lg font-body focus:outline-none focus:border-primary" required>
+                <option value="flight">flight</option>
+                <option value="bus">bus</option>
+                <option value="train">train</option>
+                <option value="cab">cab</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-label text-xs uppercase tracking-widest text-on-surface-variant font-semibold mb-2">Total Seats</label>
+              <input type="number" id="trip-seats" min="1" max="250" class="w-full bg-surface-container-low border border-outline-variant/30 px-4 py-3 rounded-lg font-body focus:outline-none focus:border-primary" value="20" required/>
+            </div>
+            <div>
+              <label class="block font-label text-xs uppercase tracking-widest text-on-surface-variant font-semibold mb-2">Departure Time</label>
+              <input type="datetime-local" id="trip-departure" class="w-full bg-surface-container-low border border-outline-variant/30 px-4 py-3 rounded-lg font-body focus:outline-none focus:border-primary" required/>
+            </div>
+            <div>
+              <label class="block font-label text-xs uppercase tracking-widest text-on-surface-variant font-semibold mb-2">Arrival Time</label>
+              <input type="datetime-local" id="trip-arrival" class="w-full bg-surface-container-low border border-outline-variant/30 px-4 py-3 rounded-lg font-body focus:outline-none focus:border-primary" required/>
+            </div>
+            <div>
+              <label class="block font-label text-xs uppercase tracking-widest text-on-surface-variant font-semibold mb-2">Base Price (₹)</label>
+              <input type="number" step="0.01" id="trip-base-price" class="w-full bg-surface-container-low border border-outline-variant/30 px-4 py-3 rounded-lg font-body focus:outline-none focus:border-primary" required/>
+            </div>
+            <div>
+              <label class="block font-label text-xs uppercase tracking-widest text-on-surface-variant font-semibold mb-2">Current Price (₹)</label>
+              <input type="number" step="0.01" id="trip-current-price" class="w-full bg-surface-container-low border border-outline-variant/30 px-4 py-3 rounded-lg font-body focus:outline-none focus:border-primary" required/>
+            </div>
+          </div>
+          <button type="submit" class="w-full md:w-auto bg-primary text-on-primary px-8 py-3 rounded-lg font-headline font-semibold hover:opacity-90 transition-opacity">Deploy Trip</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  const API = 'http://localhost:5000/api';
+  const token = localStorage.getItem('ev_token');
+  const user = JSON.parse(localStorage.getItem('ev_user') || 'null');
+  if (!token || !user || user.role !== 'admin') window.location.href = 'index.html';
+
+  document.getElementById('sidebar-avatar').textContent = (user?.name || 'A')[0].toUpperCase();
+  document.getElementById('sidebar-name').textContent = user?.name || user?.username || '';
+  document.getElementById('page-date').textContent = new Date().toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+  function logout() {
+    localStorage.removeItem('ev_token'); localStorage.removeItem('ev_user');
+    window.location.href = 'index.html';
+  }
+
+  function showToast(msg, type='error') {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.className = `toast ${type}`;
+    setTimeout(() => t.classList.add('hidden'), 3500);
+  }
+
+  function showTab(tabName, el = null) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.getElementById(`tab-${tabName}`).classList.add('active');
+    const titles = { trips:'Live Trips', revenue:'Revenue Report', users:'User Management', addtrip:'Add New Trip', dashboard:'Overview' };
+    document.getElementById('page-title').textContent = titles[tabName] || 'Overview';
+
+    if (el) {
+      document.querySelectorAll('.nav-item').forEach(n => {
+        n.classList.remove('bg-white', 'text-secondary', 'font-bold', 'shadow-sm');
+        n.classList.add('text-on-surface-variant');
+      });
+      el.classList.remove('text-on-surface-variant');
+      el.classList.add('bg-white', 'text-secondary', 'font-bold', 'shadow-sm');
+    }
+  }
+
+  function statusBadge(status) {
+    const m = {
+      confirmed:'bg-secondary-container text-secondary',
+      cancelled:'bg-error-container text-error',
+      surged:'bg-tertiary/10 text-tertiary',
+      boarding:'bg-surface-container text-on-surface-variant'
+    };
+    const cls = m[(status||'').toLowerCase()] || 'bg-surface-container text-on-surface-variant';
+    return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${cls}">${status||'-'}</span>`;
+  }
+
+
+
+  async function loadTrips() {
+    try {
+      const res = await fetch(`${API}/admin/trips`, { headers:{ Authorization:`Bearer ${token}` } });
+      const data = await res.json();
+      if (!data.success) {
+        document.getElementById('trips-tbody').innerHTML = `<tr><td colspan="6" class="py-8 text-center text-on-surface-variant">Failed to load trips: ${data.message || 'Server error'}</td></tr>`;
+        showToast('Failed to load trips: ' + (data.message || 'Server error'));
+        return;
+      }
+      const trips = data.trips || [];
+
+      // Metrics
+      const totalRev = trips.reduce((s, t) => s + parseFloat(t.total_revenue || 0), 0);
+      const active = trips.filter(t => (t.status||'').toLowerCase() !== 'cancelled').length;
+      const avgOcc = trips.reduce((s, t) => s + parseFloat(t.occupancy_pct || 0), 0) / (trips.length || 1);
+
+      document.getElementById('metrics-grid').innerHTML = [
+        { label:'Total Revenue', value:`₹${(totalRev/1000).toFixed(1)}K`, icon:'account_balance', sub:'+Live data', color:'text-secondary' },
+        { label:'Active Trips', value:active, icon:'flight_takeoff', sub:'From database', color:'text-secondary' },
+        { label:'Fleet Utilization', value:`${Math.round(avgOcc)}%`, icon:'pie_chart', sub: avgOcc > 80 ? 'Approaching capacity' : 'Normal load', color: avgOcc > 80 ? 'text-tertiary' : 'text-secondary' }
+      ].map(m => `
+        <div class="bg-surface-container-lowest p-6 rounded-xl flex flex-col justify-between h-36">
+          <div class="flex justify-between items-start">
+            <p class="font-body text-sm font-medium text-on-surface-variant tracking-wide uppercase">${m.label}</p>
+            <div class="w-8 h-8 rounded-full bg-surface-variant flex items-center justify-center">
+              <span class="material-symbols-outlined text-primary text-sm">${m.icon}</span>
+            </div>
+          </div>
+          <div>
+            <h3 class="font-headline text-4xl font-bold text-primary">${m.value}</h3>
+            <p class="text-xs ${m.color} font-medium mt-1 flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">trending_up</span>${m.sub}</p>
+          </div>
+        </div>
+      `).join('');
+
+      // Trips table
+      document.getElementById('trips-tbody').innerHTML = trips.length ? trips.map(t => `
+        <tr class="hover:bg-surface-bright transition-colors border-b border-surface-container/20">
+          <td class="py-4 px-6"><div class="font-semibold text-primary">${t.source||''} → ${t.destination||''}</div><div class="text-xs text-on-surface-variant mt-1">${t.vehicle_name||''}</div></td>
+          <td class="py-4 px-6 text-on-surface">${t.departure_time ? new Date(t.departure_time).toLocaleString() : '-'}</td>
+          <td class="py-4 px-6 text-on-surface">${t.booked_seats||0} / ${t.total_seats||0}</td>
+          <td class="py-4 px-6 font-headline font-semibold text-primary">₹${parseFloat(t.total_revenue||0).toFixed(0)}</td>
+          
+          <td class="py-4 px-6">${statusBadge(t.status)}</td>
+          <td class="py-4 px-6 text-right">
+            <button onclick="deleteTrip('${t.trip_id}', this)" class="text-error font-label text-xs font-semibold hover:text-error/80 transition-colors flex items-center gap-1 justify-end w-full">
+              <span class="material-symbols-outlined text-[16px]">delete</span> Delete
+            </button>
+          </td>
+        </tr>`) .join('') : '<tr><td colspan="6" class="py-8 text-center text-on-surface-variant">No trips found.</td></tr>';
+    } catch(err) { showToast('Failed to load trips.'); }
+  }
+
+  async function loadRevenue() {
+    try {
+      const res = await fetch(`${API}/admin/revenue`, { headers:{ Authorization:`Bearer ${token}` } });
+      const data = await res.json();
+      if (!data.success) return;
+      document.getElementById('revenue-tbody').innerHTML = (data.revenue||[]).length ? (data.revenue||[]).map((r,i) => `
+        <tr class="hover:bg-surface-bright transition-colors border-b border-surface-container/20">
+          <td class="py-4 px-6"><div class="font-semibold text-primary">${r.source||''} → ${r.destination||''}</div></td>
+          <td class="py-4 px-6 text-on-surface">${r.vehicle_name||'-'}</td>
+          <td class="py-4 px-6 text-on-surface">${r.booking_count||0}</td>
+          <td class="py-4 px-6 font-headline font-semibold text-primary">₹${parseFloat(r.total_revenue||0).toFixed(0)}</td>
+        </tr>`).join('') : '<tr><td colspan="4" class="py-8 text-center text-on-surface-variant">No revenue data.</td></tr>';
+    } catch { showToast('Failed to load revenue.'); }
+  }
+
+  async function loadUsers() {
+    try {
+      const res = await fetch(`${API}/admin/users`, { headers:{ Authorization:`Bearer ${token}` } });
+      const data = await res.json();
+      if (!data.success) return;
+      const users = data.users || [];
+
+      // Recent users panel
+      document.getElementById('recent-users').innerHTML = `<ul class="space-y-4">
+        ${users.slice(0,4).map(u => `<li class="flex items-center justify-between">
+          <div class="flex items-center">
+            <div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center mr-3 font-headline font-bold text-xs">${(u.name||u.username||'U')[0].toUpperCase()}</div>
+            <div><p class="font-semibold text-primary text-sm">${u.name||u.username}</p><p class="text-xs text-on-surface-variant">${u.role||'user'}</p></div>
+          </div>
+          <span class="text-xs font-medium text-secondary">Active</span>
+        </li>`).join('')}
+      </ul>
+      <button onclick="showTab('users')" class="mt-4 w-full text-sm font-medium text-secondary hover:text-primary text-center transition-colors">View All Users →</button>`;
+
+      document.getElementById('users-tbody').innerHTML = users.length ? users.map(u => `
+        <tr class="hover:bg-surface-bright transition-colors border-b border-surface-container/20">
+          <td class="py-4 px-6"><div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold text-xs">${(u.name||u.username||'U')[0].toUpperCase()}</div>
+            <div class="font-semibold text-primary">${u.name||'-'}</div>
+          </div></td>
+          <td class="py-4 px-6 text-on-surface">${u.username||'-'}</td>
+          <td class="py-4 px-6 text-on-surface-variant">${u.email||'-'}</td>
+          <td class="py-4 px-6 text-on-surface-variant">${u.phone||'-'}</td>
+          <td class="py-4 px-6"><span class="px-2 py-0.5 rounded-full text-xs font-medium ${u.role==='admin'?'bg-primary-container text-on-primary-container':'bg-surface-container text-on-surface-variant'}">${u.role||'user'}</span></td>
+          <td class="py-4 px-6 text-on-surface-variant text-xs">${u.created_at ? new Date(u.created_at).toLocaleDateString() : '-'}</td>
+        </tr>`).join('') : '<tr><td colspan="6" class="py-8 text-center text-on-surface-variant">No users found.</td></tr>';
+    } catch { showToast('Failed to load users.'); }
+  }
+
+  async function loadRoutes() {
+    try {
+      const res = await fetch(`${API}/admin/routes`, { headers:{ Authorization:`Bearer ${token}` } });
+      const data = await res.json();
+      if (!data.success) return;
+      const routes = data.routes || [];
+
+      // Top routes panel
+      document.getElementById('top-routes').innerHTML = `<ul class="space-y-4">
+        ${routes.slice(0,3).map((r,i) => `<li class="flex items-center justify-between">
+          <div class="flex items-center">
+            <div class="w-9 h-9 rounded-full bg-surface-variant flex items-center justify-center mr-3">
+              <span class="font-headline font-bold text-primary">${i+1}</span>
+            </div>
+            <div><p class="font-semibold text-primary text-sm">${r.source||''} ⇌ ${r.destination||''}</p><p class="text-xs text-on-surface-variant">${r.booking_count||0} bookings</p></div>
+          </div>
+          <span class="material-symbols-outlined text-secondary text-sm">trending_up</span>
+        </li>`).join('')}
+      </ul>`;
+
+    } catch { showToast('Failed to load routes.'); }
+  }
+
+  function filterTable() {
+    const q = document.getElementById('search-input').value.toLowerCase();
+    const activeTab = document.querySelector('.tab-content.active');
+    if (!activeTab) return;
+    activeTab.querySelectorAll('tbody tr').forEach(row => {
+      row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  }
+
+  
+
+  // Fix #4: Prevent past departure times
+  const _depNow = new Date();
+  _depNow.setMinutes(_depNow.getMinutes() - _depNow.getTimezoneOffset());
+  document.getElementById('trip-departure').min = _depNow.toISOString().slice(0, 16);
+
+  document.getElementById('add-trip-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    // Fix #2: e.submitter is unreliable on keyboard Enter
+    const btn = document.querySelector('#add-trip-form button[type="submit"]');
+    btn.innerHTML = '<div class="spinner"></div>'; btn.disabled = true;
+    const payload = {
+      source: document.getElementById('trip-source').value,
+      destination: document.getElementById('trip-dest').value,
+      vehicle_type: document.getElementById('trip-vehicle-type').value,
+      total_seats: document.getElementById('trip-seats').value,
+      departure_time: document.getElementById('trip-departure').value.replace('T', ' ') + ':00',
+      arrival_time: document.getElementById('trip-arrival').value.replace('T', ' ') + ':00',
+      base_price: document.getElementById('trip-base-price').value,
+      current_price: document.getElementById('trip-current-price').value
+    };
+    // Fix #3: Validate arrival is after departure
+    if (new Date(payload.arrival_time) <= new Date(payload.departure_time)) {
+      showToast('Arrival time must be after departure time.');
+      btn.innerHTML = 'Deploy Trip'; btn.disabled = false;
+      return;
+    }
+    try {
+      const res = await fetch(`${API}/admin/trip`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.success) { 
+        showToast('Trip deployed!', 'success'); loadAll(); 
+        document.getElementById('add-trip-form').reset();
+      } else showToast(data.message);
+    } catch(err) { showToast('Network Error'); }
+    btn.innerHTML = 'Deploy Trip'; btn.disabled = false;
+  });
+  async function deleteTrip(tripId, btn) {
+    if (!confirm('Are you sure you want to completely delete this trip? This action cannot be reversed.')) return;
+    btn.innerHTML = '<span class="material-symbols-outlined text-[16px]">loop</span>...'; 
+    btn.disabled = true;
+    try {
+      const res = await fetch(`${API}/admin/trip/${tripId}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
+      const data = await res.json();
+      if (data.success) { showToast(data.message, 'success'); loadTrips(); }
+      else { showToast(data.message); btn.innerHTML = '<span class="material-symbols-outlined text-[16px]">delete</span> Delete'; btn.disabled = false; }
+    } catch { showToast('Network error.'); btn.disabled = false; }
+  }
+
+
+  async function loadAll() {
+    document.getElementById('state-loading').classList.remove('hidden');
+    document.querySelectorAll('.tab-content:not(#tab-addtrip)').forEach(t => t.style.opacity = '0.5');
+    await Promise.all([loadTrips(), loadRevenue(), loadUsers(), loadRoutes()]);
+    document.getElementById('state-loading').classList.add('hidden');
+    document.querySelectorAll('.tab-content').forEach(t => t.style.opacity = '1');
+  }
+
+  loadAll();
+</script>
+</body>
+</html>
